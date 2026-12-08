@@ -65,6 +65,10 @@ form input:focus{border-color:var(--acc);background:var(--card)}
 .sum ul{list-style:none;padding:0;margin:18px 0 22px}
 .sum li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .sum li span:last-child{flex:none;font-size:13px;font-weight:500}
+.say{border:0;background:var(--soft);color:var(--ink);border-radius:50%;width:34px;height:34px;display:inline-grid;place-items:center;vertical-align:middle;margin-left:6px}
+.sbox input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+.shake{animation:shake .3s;border-color:var(--bad)!important}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+form input[readonly]{opacity:.7}
 .in{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}
 </style>
 <main class="card" id="card" aria-live="polite"></main>
@@ -87,6 +91,7 @@ details.set summary{cursor:pointer;padding:6px 0}
     <label>Gemeistert nach
       <select id="need"><option value="1">1× richtig</option><option value="2" selected>2× richtig</option></select>
     </label>
+    <label><input type="checkbox" id="tts"> Vorlesen: Wort nach jeder Antwort aussprechen (britisches Englisch)</label>
     <div class="row" style="margin-top:0">
       <button class="btn ghost" id="shuf">Reihenfolge mischen</button>
       <button class="btn ghost" id="reset">Fortschritt zurücksetzen</button>
@@ -104,7 +109,7 @@ details.set summary{cursor:pointer;padding:6px 0}
 {
 const BASE=[["crop(s)","collected amount of plant such as a grain or vegetable grown in a large amount"],["penance","activity that shows you regret some previous action"],["paddocks","a small field where animals, especially horses, are kept"],["haughty","arrogantly superior and disdainful"],["literacy","the ability to read and write"],["hitherto","until now"],["fertile","producing or bearing many crops in great quantities"],["to reckon","to think or to believe"],["to trespass","to go onto someone's land without permission"],["undulating","a constant up and down movement"],["subterfuge","a dishonest way of achieving something"],["acquisition","the process of getting something"],["to coerce","to convince sb forcefully to do sth that they are unwilling to do"],["mutual","feeling the same emotion, or doing the same thing to or for each other"],["whimsical","unusual and strange in a way that might be funny or annoying"],["peremptory","expecting to be obeyed immediately and without any questions"],["consolingly","in a way that makes or is intended to make someone feel better when they are sad or disappointed"],["to savour","to enjoy food or an experience slowly, in order to enjoy it as much as possible"],["to negotiate","to have formal discussions with someone in order to reach an agreement with them"],["animosity","strong dislike, opposition, or anger"],["scoop","a tool with a deep bowl-shaped end that is used to dig out and move a soft substance or powder; also, a story or piece of news discovered and published by one newspaper before all the others"],["egregiously","in an extremely bad and noticeable way"],["to chastise","to criticize someone severely or to punish someone, especially by hitting them"],["to divvy sth up","to share something between a number of people"],["temerity","excessive confidence or boldness; audacity"],["to rebuke","to speak angrily to someone because you disapprove of what they have said or done"],["incredulity","the state of being unwilling or unable to believe something"],["solicitor","in the UK, a type of lawyer who is trained to prepare cases and give advice on legal subjects and can represent people in lower courts"],["viaduct","a long, high bridge, usually held up by many arches, that carries a railway or a road over a valley"],["cordoned","to prevent people from getting into an area by putting a line or barrier around it"],["realtor","a person who is authorized to act as an agent for the sale of land"],["compelled","forced to do something"],["kennels","a place where dogs are bred or cared for"],["scowling","frowning in an angry or bad-tempered way"],["extolled","praised enthusiastically"],["mottled","marked with spots or smears of colour"],["to broach","to begin a discussion of something difficult"],["acquaintance","a person one knows slightly, but who is not a close friend"],["to relish","to enjoy greatly"],["perspicacity","the quality of having a ready insight into things; shrewdness"],["parochial","relating to a parish; having a limited or narrow outlook or scope"],["to dwindle","to become gradually less or smaller"],["admonished","warned or reprimanded someone firmly"],["petulance","the quality of being childishly sulky or bad-tempered"],["genuflect","to bend one knee to the ground, typically in worship or as a sign of respect"],["condescending","showing that you believe you are more intelligent or better than other people"],["endorsement","the act of giving one's public approval or support to someone or something"],["blatantly","in an open and unashamed manner"],["pelvis","the large bony structure near the base of the spine to which the hind limbs or legs are attached in humans and many other vertebrates"],["fraudulence","the action or quality of cheating, lying, or deceiving someone"],["solvency","the ability of a company to meet its long-term financial obligations"],["riveting","completely engrossing; compelling"],["perspiring","sweating"],["excavator","a large machine for removing soil from the ground, especially on a building site"],["concealment","the action of hiding something or preventing it from being known"],["to trespass","to enter someone's land or property without permission"],["pannier","a basket, especially one of a pair carried by a beast of burden or on the shoulders"],["ravenous","extremely hungry"],["deluge","a severe flood"],["veil","a piece of fine material worn by women to protect or conceal the face"],["audacious","showing a willingness to take surprisingly bold risks"],["flummoxed","bewildered or perplexed"],["defiant","showing defiance"],["puritanical","practicing or affecting strict religious or moral behaviour"],["to deposit","to put or set down (something or someone) in a specific place"],["to undermine","to weaken or damage something (especially gradually or insidiously)"],["disgraced","having fallen from favour or a position of power or honour"],["knighthood","the title, rank, or status of a knight"],["nondisclosure","the action of not making something known"],["underdog","a competitor thought to have little chance of winning a fight or contest"],["betrayal","the action of betraying one's country, a group, or a person; treachery"],["radiometric survey","a method of measuring the concentration of radioactive elements in rocks or soils"],["spade","a tool with a long handle and a flat, metal part at one end used for digging"],["tuber","a swollen underground stem or root of a plant from which new plants can grow, as in the potato"],["hothouse","a heated glass building in which plants are grown"],["to till","to prepare and use land for growing crops"],["tilth","the condition of tilled soil, especially in respect to its suitability for growing crops"],["cowpat","a round, flat mass of solid waste from a cow"],["manure","solid waste from animals, especially horses, that is spread on the land to make plants grow well"],["germination","the process of a seed starting to grow, or the act of causing a seed to start growing"],["hotbed","a place or situation where a lot of a particular activity, especially an unwanted or unpleasant activity, is happening or might happen"],["connoisseur","a person who knows a lot about and enjoys one of the arts, or food, drink, etc, and can judge quality and skill in that subject"],["horticulture","the study or activity of growing garden plants"],["polytunnel","a large polythene-covered tunnel used to grow plants in a controlled environment"],["hui","a social or ceremonial gathering"],["indiscretion","behaviour or speech that is indiscreet or displays a lack of good judgment"],["to chalk sth. up","to consider something as being caused by something else"],["feeble","lacking physical strength, especially as a result of age or illness"],["to blindside","to surprise someone, usually with harmful results"],["hostile","unfriendly and not liking something"],["flimsy","very thin, or easily broken or destroyed"],["irrigation","the supply of water to land or crops to help growth, typically by means of channels"],["intermittent","occurring at irregular intervals; not continuous or steady"],["elliptically","in a way that is difficult to understand because something is not said directly"],["loophole","an ambiguity or inadequacy in the law or a set of rules"],["compound","a thing that is composed of two or more separate elements; a mixture"],["exertion","physical or mental effort"],["conceited","excessively proud of oneself; vain"],["scolding","an angry rebuke or reprimand"],["rambunctious","uncontrollably exuberant; boisterous"],["forbearing","patient and restrained"],["sycophantic","behaving or done in an obsequious way in order to gain advantage"],["sardonically", "grimly mocking or cynical"], ["sanctimony", "the action or practice of acting as if one were morally superior to other people"], ["parakeet", "a small parrot with predominantly green plumage and a long tail"], ["cryptography", "the art of writing or solving codes"], ["erratic", "not even or regular in pattern or movement; unpredictable"], ["perilous", "full of danger or risk"], ["eulogy", "a speech or piece of writing that praises someone or something highly, typically someone who has just died"], ["opaque", "preventing light from travelling through, and therefore not transparent or translucent"], ["opacity", "the quality of being opaque"], ["protean", "tending or able to change frequently or easily"], ["to leverage", "to use something to maximum advantage"], ["interloper", "a person who becomes involved in a place or situation where they are not wanted or are considered not to belong"], ["supercilious", "behaving or looking as though one thinks one is superior to others"], ["to pique", "to stimulate (interest or curiosity)"], ["solicitude", "care or concern for someone or something"], ["precipitance", "the quality of being hasty or rash"], ["celerity", "swiftness of movement"], ["propriety", "the state or quality of conforming to conventionally accepted standards of behaviour or morals"], ["affability", "the quality of being friendly and easy to talk to"], ["propensity", "an inclination or natural tendency to behave in a particular way"], ["profligacy", "reckless extravagance or wastefulness in the use of resources"], ["accessories", "small items such as jewellery, belts or bags that you wear or carry in addition to your clothes"], ["advice on", "an opinion or suggestion about what someone should do about a particular topic"], ["approach to", "a way of dealing with a situation or problem"], ["assault", "a violent physical attack on someone"], ["assumption", "something that you believe is true without having proof"], ["attitude to", "the way you think or feel about something, which shows in your behaviour"], ["ban on", "an official rule that says something is not allowed"], ["to be punctual", "to arrive or do something at the agreed or correct time; not to be late"], ["to bully", "to repeatedly frighten or hurt someone who is weaker"], ["bullying", "the repeated behaviour of frightening or hurting people who are weaker"], ["challenge to", "something that questions or threatens the authority or position of someone or something"], ["change in", "the process or result of something becoming different"], ["clash", "a fight or disagreement, or a situation where two things are so different that they do not fit together"], ["clash between", "a serious disagreement or strong contrast between two groups, ideas or cultures"], ["to clear up any misconceptions", "to correct wrong ideas or beliefs that people have"], ["comparison between", "the act of looking at two things to see how they are similar or different"], ["comprehensive school", "a UK secondary school that accepts pupils of all abilities and does not select them"], ["to conclude", "to decide that something is true after thinking about the facts; also: to end something"], ["conflict between", "a serious disagreement or fight between people, groups or ideas"], ["counterpart", "a person or thing that has the same position or function as another in a different place or system"], ["damage to", "physical harm or a negative effect caused to something"], ["decrease in", "a reduction in the size, amount or level of something"], ["detention", "a punishment in which a pupil has to stay at school after classes have finished"], ["difference between", "the way in which two things are not the same"], ["disruptive", "causing trouble and stopping something, e.g. a lesson, from continuing normally"], ["distinct", "clearly different or separate from something else"], ["drastic", "extreme and having a sudden, strong effect"], ["exclusion", "the act of officially not allowing a pupil to attend school, temporarily or permanently"], ["to fast-forward", "to move ahead quickly in time, e.g. when imagining the future"], ["five consecutive years", "five years in a row, one directly after the other"], ["focus on", "special attention given to one particular thing"], ["gap between", "a big difference between two things, groups or levels"], ["impact on", "a strong effect that something has on someone or something"], ["improvement in", "the process of something getting better"], ["inappropriate", "not suitable or acceptable for a particular situation"], ["increase in", "a rise in the size, amount or level of something"], ["influence on", "the power to affect how someone thinks or behaves, or how something develops"], ["innovative", "using new methods or ideas"], ["insight", "a deep and clear understanding of something"], ["to misbehave", "to behave badly"], ["need for", "a situation in which something is necessary"], ["norm", "a usual or accepted standard of behaviour in a society or group"], ["offensive", "rude or insulting and likely to upset people"], ["peer", "a person who is the same age or has the same social position as you"], ["to play truant", "to stay away from school without permission"], ["principle", "a basic rule or belief that guides how you behave"], ["punishment for", "something unpleasant done to someone because they have broken a rule or law"], ["radically", "in a very thorough, extreme or fundamental way"], ["regime", "a strict system or set of rules for organising something, e.g. a daily routine"], ["respect for", "a feeling of admiration or consideration for someone or something"], ["responsibility for", "a duty to deal with or take care of something; being to blame for something"], ["rise in", "an increase in amount, number or level"], ["to set the tone", "to establish the general mood or character of something from the beginning"], ["to show disrespect", "to behave rudely in a way that shows you do not value someone"], ["talent for", "a natural ability to do something well"], ["telling-off", "an occasion when someone speaks angrily to you because you have done something wrong"], ["threat to", "a person or thing that is likely to cause harm or danger to something"], ["to thrive", "to grow, develop or be successful and happy"], ["unthinkable", "impossible to imagine or accept"], ["vandalism", "the crime of deliberately damaging public property or property belonging to others"], ["vocational", "relating to the skills needed for a particular job"], ["warning", "a statement telling someone that something bad will happen if they do not change their behaviour"], ["we have a very long way to go", "a lot more work or progress is still needed before reaching the goal"], ["what is on their minds", "what they are thinking or worrying about"], ["workplace", "the place where people work"]];
 const KEY='learn-unit6-v1';
-let S={lv:{},extra:[],rs:7,need:2,order:null};
+let S={lv:{},extra:[],rs:7,need:2,order:null,tts:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -133,7 +138,7 @@ function check(input,ans){const a=norm(input);if(!a)return 0;
   if(alts.includes(a))return 2;
   return alts.some(x=>x.length>4&&lev(a,x)<=1)?1:0}
 
-let queue=[],res=[],cur=null,busy=false,retried=new Set(),hint=0;
+let queue=[],res=[],cur=null,busy=false,retried=new Set(),hint=0,phase='ask';
 const card=$('card');
 
 function newRound(){
@@ -144,38 +149,56 @@ function newRound(){
 }
 function next(){
   if(!queue.length)return summary();
-  cur=queue.shift();busy=false;hint=0;
+  cur=queue.shift();busy=false;hint=0;phase='ask';
   card.innerHTML=`<div class="meta"><span>Definition</span><span>${cards.filter(c=>state(c)===2).length} / ${cards.length}</span></div>
    <p class="def">${esc(cur.d)}</p>
-   <form id="wf"><input id="wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Wort eintippen" aria-label="Englisches Wort"><button class="btn">Prüfen</button></form>
-   <div class="row"><button class="btn ghost" id="tip">Tipp</button><button class="btn ghost" id="idk">Weiss ich nicht</button><span class="hintw" id="hw"></span></div>
+   <form id="wf"><input id="wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Wort eintippen" aria-label="Englisches Wort"><button class="btn" id="sb">Prüfen</button></form>
+   <div class="row" id="aux"><button type="button" class="btn ghost" id="tip">Tipp</button><button type="button" class="btn ghost" id="idk">Weiss ich nicht</button><span class="hintw" id="hw"></span></div>
    <div id="fb"></div>
-   <div class="foot">„to“, „sth“ und „sb“ kannst du weglassen · ein Tippfehler wird akzeptiert</div>`;
+   <div class="foot" id="ft">Enter = prüfen · „to“, „sth“ und „sb“ kannst du weglassen · ein Tippfehler wird akzeptiert</div>`;
   card.classList.remove('in');void card.offsetWidth;card.classList.add('in');
   const wi=$('wi');wi.focus();
-  $('wf').onsubmit=e=>{e.preventDefault();if(busy||!wi.value.trim())return;busy=true;wi.disabled=true;
-    const r=check(wi.value,cur.t);result(r>0,r===1,wi.value)};
-  $('idk').onclick=()=>{if(busy)return;busy=true;wi.disabled=true;result(false,false,null)};
-  $('tip').onclick=()=>{if(busy)return;hint++;const w=cur.t.replace(/^to /,'');
+  $('wf').onsubmit=e=>{e.preventDefault();const v=wi.value.trim();
+    if(phase==='done'){next();return}
+    if(!v)return;
+    if(phase==='ask'){const r=check(v,cur.t);if(r>0)correct(r===1,v);else wrong(v)}
+    else if(phase==='copy'){if(check(v,cur.t)>0){phase='done';next()}else{wi.value='';wi.classList.remove('shake');void wi.offsetWidth;wi.classList.add('shake');wi.focus()}}
+  };
+  $('idk').onclick=()=>{if(phase==='ask')wrong(null)};
+  $('tip').onclick=()=>{if(phase!=='ask')return;hint++;const w=cur.t.replace(/^to /,'');
     $('hw').textContent=w.split('').map((ch,i)=>ch===' '?' ':i<hint?ch:'_').join('');wi.focus()};
 }
-function result(ok,typo,typed){
-  const l=lv(cur);
-  if(ok&&hint===0){setLv(cur,l+1)}
-  else if(ok){/* mit Tipp: zählt nicht */}
-  else{setLv(cur,0);if(!retried.has(cur.k)){retried.add(cur.k);queue.push(cur)}}
-  if(!res.find(r=>r.c===cur))res.push({c:cur,ok:ok&&hint===0});
-  const fb=$('fb');
-  if(ok){
-    fb.innerHTML=`<div class="fb ok"><div class="h">${typo?'Fast richtig – Schreibweise:':hint?'Richtig (mit Tipp, zählt nicht)':'Richtig'}</div>${typo||hint?`<div class="ans">${esc(cur.t)}</div>`:''}</div>`;
-    setTimeout(()=>{if(busy)next()},typo||hint?1700:800);return}
-  fb.innerHTML=`<div class="fb bad"><div class="h">${typed===null?'Die Lösung':'Nicht ganz'}</div><div class="ans">${esc(cur.t)}</div>${typed?`<div class="you">Du: <s>${esc(typed)}</s></div>`:''}
-   <div class="row"><button class="btn" id="go">Weiter</button>${typed?'<button class="btn ghost" id="over">Ich hatte recht</button>':''}</div></div>`;
-  $('go').focus();$('go').onclick=()=>next();
-  if(typed)$('over').onclick=()=>{setLv(cur,l+1);const i=queue.lastIndexOf(cur);if(i>-1)queue.splice(i,1);const r=res.find(r=>r.c===cur);if(r)r.ok=true;next()};
+const sayBtn=()=>S.tts&&TTS?`<button type="button" class="say" id="say" aria-label="Vorlesen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>`:'';
+function bindSay(){const b=$('say');if(b)b.onclick=()=>{speak(cur.t);$('wi').focus()}}
+function correct(typo,typed){
+  phase='done';const l=lv(cur);
+  if(hint===0)setLv(cur,l+1);
+  if(!res.find(r=>r.c===cur))res.push({c:cur,ok:hint===0});
+  const wi=$('wi');wi.readOnly=true;$('aux').style.display='none';$('sb').textContent='Weiter';
+  $('fb').innerHTML=`<div class="fb ok"><div class="h">${typo?'Fast richtig – Schreibweise:':hint?'Richtig (mit Tipp, zählt nicht)':'Richtig'}</div><div class="ans">${esc(cur.t)} ${sayBtn()}</div></div>`;
+  $('ft').textContent='Enter = weiter';bindSay();
+  if(S.tts)speak(cur.t);
+  $('sb').focus();
 }
+function wrong(typed){
+  phase='copy';const l=lv(cur);
+  setLv(cur,0);if(!retried.has(cur.k)){retried.add(cur.k);queue.push(cur)}
+  if(!res.find(r=>r.c===cur))res.push({c:cur,ok:false});
+  const wi=$('wi');wi.value='';wi.placeholder='Lösung abtippen';$('aux').style.display='none';$('sb').textContent='Weiter';
+  $('fb').innerHTML=`<div class="fb bad"><div class="h">${typed===null?'Die Lösung':'Nicht ganz'}</div><div class="ans">${esc(cur.t)} ${sayBtn()}</div>${typed?`<div class="you">Du: <s>${esc(typed)}</s></div>`:''}
+   ${typed?'<div class="row"><button type="button" class="btn ghost" id="over">Ich hatte recht</button></div>':''}</div>`;
+  $('ft').textContent='Tippe die Lösung ab und drücke Enter, um weiterzumachen';bindSay();
+  if(S.tts)speak(cur.t);
+  wi.focus();
+  if(typed)$('over').onclick=()=>{setLv(cur,l+1);const i=queue.lastIndexOf(cur);if(i>-1)queue.splice(i,1);const r=res.find(r=>r.c===cur);if(r)r.ok=true;phase='done';next()};
+}
+const TTS='speechSynthesis' in window;
+let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>x.lang==='en-GB')||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+if(TTS){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function speak(t){if(!TTS)return;try{const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g,'').replace(/\bsth\.?/g,'something').replace(/\bsb\b/g,'somebody'));u.lang='en-GB';if(voice)u.voice=voice;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function summary(){
-  busy=false;cur=null;
+  busy=false;cur=null;phase='sum';
   const ok=res.filter(r=>r.ok).length,lab=['Neu','Gelernt','Gemeistert'],col=['var(--mute)','var(--warn)','var(--ok)'];
   card.innerHTML=`<div class="sum"><h2>Runde fertig</h2><div class="small">${ok} von ${res.length} auf Anhieb richtig</div>
    <ul>${res.map(r=>`<li><span>${esc(r.c.t)}</span><span style="color:${col[state(r.c)]}">${lab[state(r.c)]}</span></li>`).join('')}</ul>
@@ -187,7 +210,8 @@ function finish(){
   $('again').onclick=()=>{S.lv={};save();stats();newRound()};
 }
 
-$('rs').value=String(S.rs);$('need').value=String(need());
+$('rs').value=String(S.rs);$('tts').checked=!!S.tts;if(!TTS){$('tts').disabled=true;$('tts').parentElement.append(' – in diesem Browser nicht verfügbar')}
+$('tts').onchange=e=>{S.tts=e.target.checked;save();if(S.tts)speak('Ready')};$('need').value=String(need());
 $('rs').onchange=e=>{S.rs=+e.target.value;save()};
 $('need').onchange=e=>{S.need=+e.target.value;save();stats()};
 $('shuf').onclick=()=>{S.order=shuffle(cards.map((_,i)=>i));save();newRound()};
