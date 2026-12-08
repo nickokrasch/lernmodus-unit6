@@ -60,6 +60,10 @@ form input:focus{border-color:var(--acc);background:var(--card)}
 .ans{font-size:22px;font-weight:600}
 .you{font-size:14px;color:var(--mute);margin-top:2px}
 .you s{color:var(--bad)}
+.diff{font-size:17px;font-weight:500;color:var(--ink);letter-spacing:.02em}
+.diff .dx{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent);border-radius:3px;text-decoration:line-through}
+.diff .dm{color:var(--bad);text-decoration:underline 2px;text-underline-offset:3px;background:color-mix(in srgb,var(--bad) 14%,transparent);border-radius:3px}
+.legend{font-size:12px;color:var(--mute);margin-top:2px}
 .foot{font-size:12px;color:var(--mute);margin-top:auto;padding-top:22px}
 .sum h2{font-size:24px;margin:0 0 4px;font-weight:600}
 .sum ul{list-style:none;padding:0;margin:18px 0 22px}
@@ -142,6 +146,22 @@ function stats(){
 const norm=s=>s.toLowerCase().replace(/\(.*?\)/g,'').replace(/\b(sth|sb|something|someone)\b\.?/g,'').replace(/^\s*to\s+/,'').replace(/[^a-z0-9'\- ]/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){let p=Array.from({length:b.length+1},(_,j)=>j);
   for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
+function dist(input,ans){const a=norm(input);if(!a)return 99;
+  return Math.min(...[norm(ans),norm(ans.replace(/[()]/g,''))].map(x=>lev(a,x)))}
+function diffTarget(u,t){if(!/^to\s/i.test(u))t=t.replace(/^to\s+/i,'');if(!u.includes('('))t=t.replace(/[()]/g,'');return t}
+function diffHTML(u,t){
+  const a=u.trim(),b=diffTarget(a,t),A=a.toLowerCase(),B=b.toLowerCase();
+  if(A===B)return '';
+  const n=a.length,m=b.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,o='';const sp=c=>c===' '?'&nbsp;':esc(c);
+  while(i<n||j<m){
+    if(i<n&&j<m&&A[i]===B[j]){o+=sp(a[i]);i++;j++}
+    else if(i<n&&(j>=m||L[i+1][j]>=L[i][j+1])){o+=`<s class="dx" title="zu viel / falsch">${sp(a[i])}</s>`;i++}
+    else{o+=`<u class="dm" title="fehlt">${sp(b[j])}</u>`;j++}
+  }
+  return o;
+}
 function check(input,ans){const a=norm(input);if(!a)return 0;
   const alts=[norm(ans),norm(ans.replace(/[()]/g,''))];
   if(alts.includes(a))return 2;
@@ -170,7 +190,7 @@ function next(){
   $('wf').onsubmit=e=>{e.preventDefault();const v=wi.value.trim();
     if(phase==='done'){next();return}
     if(!v){if(phase==='ask')wrong(null);else{wi.classList.remove('shake');void wi.offsetWidth;wi.classList.add('shake');wi.focus()}return}
-    if(phase==='ask'){const r=check(v,cur.t);if(r>0)correct(r===1,v);else wrong(v)}
+    if(phase==='ask'){const r=check(v,cur.t);if(r>0)correct(r===1,v);else{const d=dist(v,cur.t);wrong(v,d>=1&&d<=3)}}
     else if(phase==='copy'){if(check(v,cur.t)>0){phase='done';next()}else{wi.value='';wi.classList.remove('shake');void wi.offsetWidth;wi.classList.add('shake');wi.focus()}}
   };
   $('idk').onclick=()=>{if(phase==='ask')wrong(null)};
@@ -184,18 +204,18 @@ function correct(typo,typed){
   if(hint===0){setLv(cur,l+1);fx(state(cur)===2?'mas':'fam')}
   if(!res.find(r=>r.c===cur))res.push({c:cur,ok:hint===0});
   const wi=$('wi');wi.readOnly=true;$('aux').style.display='none';$('sb').textContent='Weiter';
-  $('fb').innerHTML=`<div class="fb ok"><div class="h">${typo?'Fast richtig – Schreibweise:':hint?'Richtig (mit Tipp, zählt nicht)':'Richtig'}</div><div class="ans">${esc(cur.t)} ${sayBtn()}</div><div class="row"><button type="button" class="btn ghost" id="undo">Doch falsch</button></div></div>`;
+  $('fb').innerHTML=`<div class="fb ok"><div class="h">${typo?'Fast richtig – ein kleiner Fehler':hint?'Richtig (mit Tipp, zählt nicht)':'Richtig'}</div><div class="ans">${esc(cur.t)} ${sayBtn()}</div>${(()=>{const d=diffHTML(typed,cur.t);return d?`<div class="you">Du: <span class="diff">${d}</span></div><div class="legend">rot unterstrichen = fehlt · rot durchgestrichen = falsch oder zu viel</div>`:''})()}<div class="row"><button type="button" class="btn ghost" id="undo">Doch falsch</button></div></div>`;
   $('ft').textContent='Enter = weiter';bindSay();
   $('undo').onclick=()=>{setLv(cur,l);const tv=wi.value;wi.readOnly=false;wrong(tv||null)};
   if(S.tts)speak(cur.t);
   $('sb').focus();
 }
-function wrong(typed){
+function wrong(typed,close){
   phase='copy';const l=lv(cur);fx('bad');
   setLv(cur,0);if(!retried.has(cur.k)){retried.add(cur.k);queue.push(cur)}
   {const r=res.find(r=>r.c===cur);if(r)r.ok=false;else res.push({c:cur,ok:false})}
   const wi=$('wi');wi.value='';wi.placeholder='Lösung abtippen';$('aux').style.display='none';$('sb').textContent='Weiter';
-  $('fb').innerHTML=`<div class="fb bad"><div class="h">${typed===null?'Die Lösung':'Nicht ganz'}</div><div class="ans">${esc(cur.t)} ${sayBtn()}</div>${typed?`<div class="you">Du: <s>${esc(typed)}</s></div>`:''}
+  $('fb').innerHTML=`<div class="fb bad"><div class="h">${typed===null?'Die Lösung':close?'Nicht ganz richtig – zählt als falsch':'Falsch'}</div><div class="ans">${esc(cur.t)} ${sayBtn()}</div>${typed?`<div class="you">Du: ${close?`<span class="diff">${diffHTML(typed,cur.t)}</span><div class="legend">rot unterstrichen = fehlt · rot durchgestrichen = falsch oder zu viel</div>`:`<s>${esc(typed)}</s>`}</div>`:''}
    ${typed?'<div class="row"><button type="button" class="btn ghost" id="over">Ich hatte recht</button></div>':''}</div>`;
   $('ft').textContent='Tippe die Lösung ab und drücke Enter, um weiterzumachen';bindSay();
   if(S.tts)speak(cur.t);
